@@ -7,6 +7,22 @@ function main(config) {
     config["rules"] = [];
   }
 
+  // 保留 IPv6，並令 IPv6 流量經代理出去，唔好直連走漏真 IPv6
+  config.ipv6 = true;
+
+  if (!config.dns) {
+    config.dns = {};
+  }
+  config.dns.enable = true;
+  config.dns.ipv6 = true;
+  if (config.dns["enhanced-mode"] === "fake-ip" && !config.dns["fake-ip-range6"]) {
+    config.dns["fake-ip-range6"] = "fdfe:dcba:9876::1/64";
+  }
+
+  if (config.tun && !config.tun["inet6-address"]) {
+    config.tun["inet6-address"] = ["fdfe:dcba:9876::1/126"];
+  }
+
   // 取得訂閱入面所有節點嘅名
   const allNodes = (config.proxies || []).map(p => p.name);
 
