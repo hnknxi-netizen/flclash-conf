@@ -10,17 +10,35 @@ function main(config) {
   // 保留 IPv6，並令 IPv6 流量經代理出去，唔好直連走漏真 IPv6
   config.ipv6 = true;
 
+  // 防 DNS 泄露：查詢經 FlClash 用加密 DNS，唔直去屋企寬頻商 DNS
   if (!config.dns) {
     config.dns = {};
   }
   config.dns.enable = true;
   config.dns.ipv6 = true;
-  if (config.dns["enhanced-mode"] === "fake-ip" && !config.dns["fake-ip-range6"]) {
-    config.dns["fake-ip-range6"] = "fdfe:dcba:9876::1/64";
-  }
+  config.dns["enhanced-mode"] = "fake-ip";
+  config.dns["fake-ip-range"] = "198.18.0.1/16";
+  config.dns["fake-ip-range6"] = "fdfe:dcba:9876::1/64";
+  config.dns["fake-ip-filter"] = ["*.lan", "*.local"];
+  config.dns["respect-rules"] = true;
+  config.dns.nameserver = [
+    "https://cloudflare-dns.com/dns-query",
+    "https://dns.google/dns-query"
+  ];
+  config.dns["proxy-server-nameserver"] = [
+    "https://dns.alidns.com/dns-query",
+    "https://doh.pub/dns-query"
+  ];
+  config.dns["direct-nameserver"] = [
+    "https://dns.alidns.com/dns-query",
+    "https://doh.pub/dns-query"
+  ];
 
-  if (config.tun && !config.tun["inet6-address"]) {
-    config.tun["inet6-address"] = ["fdfe:dcba:9876::1/126"];
+  if (config.tun) {
+    if (!config.tun["inet6-address"]) {
+      config.tun["inet6-address"] = ["fdfe:dcba:9876::1/126"];
+    }
+    config.tun["dns-hijack"] = ["any:53", "tcp://any:53"];
   }
 
   // 取得訂閱入面所有節點嘅名
