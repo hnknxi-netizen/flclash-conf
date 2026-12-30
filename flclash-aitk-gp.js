@@ -19,7 +19,7 @@ function main(config) {
 
   // 如果訂閱入面真係搵唔到對應地區節點，就放返 DIRECT 避免報錯
   const hkGroup = {
-    name: "香港自動",
+    name: "HK-Auto",
     type: "url-test",
     url: "https://www.gstatic.com/generate_204",
     interval: 300,
@@ -28,7 +28,7 @@ function main(config) {
   };
 
   const jpGroup = {
-    name: "日本自動",
+    name: "JP-Auto",
     type: "url-test",
     url: "https://www.gstatic.com/generate_204",
     interval: 300,
@@ -37,7 +37,7 @@ function main(config) {
   };
 
   // 建立 TikTok 同 AI 自訂分組
-  const baseSelectOptions = ["日本自動", "香港自動", ...allNodes, "DIRECT"];
+  const baseSelectOptions = ["JP-Auto", "HK-Auto", ...allNodes, "DIRECT"];
 
   const tiktokGroup = {
     name: "TikTok",
@@ -51,7 +51,29 @@ function main(config) {
     proxies: baseSelectOptions
   };
 
-  // 2. 將「香港自動」同「日本自動」插喺第 2、第 3 個位置（index 1 同 2）
+  // 喺默認代理分組入面都顯示 HK-Auto 同 JP-Auto，方便直接揀
+  // 搵唔到叫呢啲名嘅分組，就當訂閱第一個分組係默認代理
+  const defaultGroupNames = ["默認代理", "默认代理", "Default", "PROXY", "代理", "節點選擇", "节点选择", "手動選擇", "手动选择"];
+  const defaultGroup =
+    config["proxy-groups"].find(g => defaultGroupNames.includes(g.name)) ||
+    config["proxy-groups"][0];
+
+  if (defaultGroup) {
+    if (!Array.isArray(defaultGroup.proxies)) {
+      defaultGroup.proxies = [];
+    }
+    const autoGroups = ["HK-Auto", "JP-Auto"].filter(
+      name => !defaultGroup.proxies.includes(name)
+    );
+    // 放喺原本第一個選項後面，唔改原本預設揀邊個，又容易搵
+    defaultGroup.proxies.splice(
+      defaultGroup.proxies.length > 0 ? 1 : 0,
+      0,
+      ...autoGroups
+    );
+  }
+
+  // 2. 將「HK-Auto」同「JP-Auto」插喺第 2、第 3 個位置（index 1 同 2）
   // 原本第 1 個（index 0）保持不變
   config["proxy-groups"].splice(1, 0, hkGroup, jpGroup);
 
