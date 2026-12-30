@@ -114,8 +114,18 @@ function main(config) {
   // 將 TikTok 同 AI 軟件放喺第 4、第 5 個位置（index 3 同 4），方便搵
   config["proxy-groups"].splice(3, 0, tiktokGroup, aiGroup);
 
-  // 3. 定義 TikTok 同 AI 嘅分流規則
+  // 3. 定義分流規則
+  // WebRTC 防泄露：STUN 查詢強制行默認代理，唔俾佢直連露真 IP
+  const defaultGroupName = defaultGroup ? defaultGroup.name : "HK-Auto";
+  const stunRules = [
+    `AND,((NETWORK,UDP),(DST-PORT,3478)),${defaultGroupName}`,
+    `AND,((NETWORK,UDP),(DST-PORT,5349)),${defaultGroupName}`,
+    `AND,((NETWORK,UDP),(DST-PORT,19302)),${defaultGroupName}`,
+    `DOMAIN-KEYWORD,stun,${defaultGroupName}`
+  ];
+
   const customRules = [
+    ...stunRules,
     // --- TikTok 規則 ---
     "DOMAIN-SUFFIX,tiktok.com,TikTok",
     "DOMAIN-SUFFIX,tiktokv.com,TikTok",
