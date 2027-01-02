@@ -70,7 +70,7 @@ function main(config) {
     proxies: jpNodes.length > 0 ? jpNodes : ["DIRECT"]
   };
 
-  // 建立 TikTok 同 AI 自訂分組
+  // 建立 TikTok、AI 同消息推送自訂分組
   const baseSelectOptions = ["JP-Auto", "HK-Auto", ...allNodes, "DIRECT"];
 
   const tiktokGroup = {
@@ -83,6 +83,13 @@ function main(config) {
     name: "AI 軟件",
     type: "select",
     proxies: baseSelectOptions
+  };
+
+  // 消息推送預設行 HK-Auto，推送最緊要穩
+  const pushGroup = {
+    name: "消息推送",
+    type: "select",
+    proxies: ["HK-Auto", "JP-Auto", ...allNodes, "DIRECT"]
   };
 
   // 喺默認代理分組入面都顯示 HK-Auto 同 JP-Auto，方便直接揀
@@ -111,8 +118,8 @@ function main(config) {
   // 原本第 1 個（index 0）保持不變
   config["proxy-groups"].splice(1, 0, hkGroup, jpGroup);
 
-  // 將 TikTok 同 AI 軟件放喺第 4、第 5 個位置（index 3 同 4），方便搵
-  config["proxy-groups"].splice(3, 0, tiktokGroup, aiGroup);
+  // 將 TikTok、AI 軟件同消息推送放喺第 4 至第 6 個位置，方便搵
+  config["proxy-groups"].splice(3, 0, tiktokGroup, aiGroup, pushGroup);
 
   // 3. 定義分流規則
   // WebRTC 防泄露：STUN 查詢強制行默認代理，唔俾佢直連露真 IP
@@ -124,8 +131,22 @@ function main(config) {
     `DOMAIN-KEYWORD,stun,${defaultGroupName}`
   ];
 
+  // 消息推送：Google FCM 同 Apple APNs，域名加端口一齊捉
+  const pushRules = [
+    "DOMAIN-SUFFIX,push.apple.com,消息推送",
+    "DOMAIN-KEYWORD,mtalk,消息推送",
+    "DOMAIN,android.apis.google.com,消息推送",
+    "DOMAIN,device-provisioning.googleapis.com,消息推送",
+    "DOMAIN,firebaseinstallations.googleapis.com,消息推送",
+    "DOMAIN,fcm.googleapis.com,消息推送",
+    "DOMAIN,fcmregistrations.googleapis.com,消息推送",
+    "AND,((NETWORK,TCP),(DST-PORT,5223)),消息推送",
+    "AND,((NETWORK,TCP),(DST-PORT,5228-5230)),消息推送"
+  ];
+
   const customRules = [
     ...stunRules,
+    ...pushRules,
     // --- TikTok 規則 ---
     "DOMAIN-SUFFIX,tiktok.com,TikTok",
     "DOMAIN-SUFFIX,tiktokv.com,TikTok",
